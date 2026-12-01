@@ -59,7 +59,8 @@ export const MatchJoinTicketClaimsSchema = z
 	})
 	.transform((claims) => ({
 		...claims,
-		isRated: claims.roomMode === "private_room" ? false : (claims.isRated ?? true),
+		isRated:
+			claims.roomMode === "private_room" ? false : (claims.isRated ?? true),
 		roomTitle: claims.roomTitle ?? `${claims.displayName}'s Room`.slice(0, 48),
 	}));
 

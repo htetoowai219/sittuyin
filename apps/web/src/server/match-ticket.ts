@@ -314,6 +314,24 @@ export const mintMatchJoinTicketFn = createServerFn({
 		MintMatchJoinTicketInputSchema.parse(input),
 	)
 	.handler(async ({ data }): Promise<MintMatchJoinTicketResult> => {
-		const accountSession = await ensureGuestSessionProfileFromRequest();
-		return await mintMatchJoinTicket(data, { accountSession });
+		try {
+			const accountSession = await ensureGuestSessionProfileFromRequest();
+			return await mintMatchJoinTicket(data, { accountSession });
+		} catch (error) {
+			const isMissingDbInNonProd =
+				import.meta.env.DEV &&
+				error instanceof Error &&
+				error.message.includes("CONFIG_ERROR: DATABASE_URL is required");
+			if (!isMissingDbInNonProd) {
+				throw error;
+			}
+			const { getCookie, setCookie } = await import(
+				"@tanstack/react-start/server"
+			);
+			const cookieStore: GuestCookieStore = {
+				get: (name) => getCookie(name),
+				set: (name, value, opts) => setCookie(name, value, opts),
+			};
+			return await mintMatchJoinTicket(data, { cookieStore });
+		}
 	});

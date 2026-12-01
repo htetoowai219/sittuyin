@@ -1,7 +1,10 @@
 app = "sittuyin-server"
 primary_region = "sin"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
 
 [build]
+  dockerfile = "apps/server/Dockerfile"
 
 [env]
   NODE_ENV = "production"

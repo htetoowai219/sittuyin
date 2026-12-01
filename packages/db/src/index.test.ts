@@ -164,9 +164,9 @@ describe("@sittuyin/db schema, clients, and repositories", () => {
 		});
 
 		expect(result.isBrandNew).toBe(true);
-		expect(updateSets.some((s) => String(s.handle ?? "").startsWith("migrating_"))).toBe(
-			true,
-		);
+		expect(
+			updateSets.some((s) => String(s.handle ?? "").startsWith("migrating_")),
+		).toBe(true);
 		const finalProfileUpdate = updateSets[updateSets.length - 1];
 		expect(finalProfileUpdate?.rating).toBe(1620);
 		expect(finalProfileUpdate?.handle).toBe("my_custom_handle");

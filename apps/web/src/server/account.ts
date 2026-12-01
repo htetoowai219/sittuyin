@@ -89,8 +89,10 @@ function detectLocaleFromHeaders(headers: Headers): "my" | "en" {
 export async function getCurrentSessionProfileFromHeaders(
 	headers: Headers,
 ): Promise<AccountSessionProfile | null> {
-	const [{ getAuth }, { createEdgeDb, createPlayerProfileForUser, getPlayerProfileByUserId }] =
-		await Promise.all([import("./auth"), import("@sittuyin/db")]);
+	const [
+		{ getAuth },
+		{ createEdgeDb, createPlayerProfileForUser, getPlayerProfileByUserId },
+	] = await Promise.all([import("./auth"), import("@sittuyin/db")]);
 
 	const { auth, env } = await getAuth();
 	const session = await auth.api.getSession({ headers });
@@ -148,7 +150,9 @@ export async function ensureGuestSessionProfileFromRequest(): Promise<AccountSes
 	const { auth, env } = await getAuth();
 	const anonResult = await auth.api.signInAnonymous({ headers });
 	if (!anonResult?.user) {
-		throw new Error("AUTH_ERROR: Failed to initialize anonymous guest session.");
+		throw new Error(
+			"AUTH_ERROR: Failed to initialize anonymous guest session.",
+		);
 	}
 
 	const db = createEdgeDb(env.DATABASE_URL);

@@ -16,6 +16,8 @@
 	},
 	"dependencies": {
 		"@colyseus/sdk": "^0.18.10",
+		"@sentry/cloudflare": "^11.21.0",
+		"@sentry/react": "^11.21.0",
 		"@sittuyin/ai": "workspace:*",
 		"@sittuyin/db": "workspace:*",
 		"@sittuyin/engine": "workspace:*",
@@ -44,6 +46,7 @@
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "^1.26.0",
 		"@inlang/paraglide-js": "^3.2.2",
+		"@sentry/vite-plugin": "^11.21.0",
 		"@tanstack/devtools-vite": "0.8.7",
 		"@testing-library/dom": "^10.4.2",
 		"@testing-library/react": "^16.3.3",

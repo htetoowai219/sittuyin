@@ -1,17 +1,30 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
 	createRootRoute,
+	type ErrorComponentProps,
 	HeadContent,
 	Scripts,
+	useRouter,
 	useRouterState,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { type ReactNode, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getActiveLocale, isAppLocale } from "@/i18n/locale";
 import { useBoardPreferencesStore } from "@/stores/board-preferences";
 import appCss from "../styles.css?url";
+
+const bootClientSentry = createClientOnlyFn(async () => {
+	const { initClientSentry } = await import("@/lib/sentry.client");
+	initClientSentry();
+});
+
+const reportClientException = createClientOnlyFn(async (error: unknown) => {
+	const { captureClientException } = await import("@/lib/sentry.client");
+	captureClientException(error);
+});
 
 const GOOGLE_FONTS_HREF =
 	"https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap";
@@ -51,7 +64,45 @@ export const Route = createRootRoute({
 		],
 	}),
 	shellComponent: RootDocument,
+	errorComponent: RootErrorBoundary,
 });
+
+function RootErrorBoundary({ error, reset }: ErrorComponentProps) {
+	const router = useRouter();
+	const pathname = useRouterState({ select: (s) => s.location.pathname });
+	const firstSegment = pathname.split("/")[1];
+	const activeLocale = isAppLocale(firstSegment)
+		? firstSegment
+		: getActiveLocale();
+	const isMyanmar = activeLocale === "my";
+
+	useEffect(() => {
+		void reportClientException(error);
+	}, [error]);
+
+	return (
+		<main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center gap-4 px-6 py-12 text-center">
+			<h1 className="text-2xl font-semibold text-text-primary">
+				{isMyanmar ? "တစ်ခုခု မှားယွင်းသွားပါသည်" : "Something went wrong"}
+			</h1>
+			<p className="text-sm text-text-secondary">
+				{isMyanmar
+					? "မမျှော်လင့်သော အမှားတစ်ခု ဖြစ်ပွားခဲ့ပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။"
+					: "An unexpected error occurred. Please try again."}
+			</p>
+			<button
+				type="button"
+				onClick={() => {
+					reset();
+					void router.invalidate();
+				}}
+				className="rounded-md bg-accent-gold px-4 py-2 text-sm font-medium text-surface-dark transition-opacity hover:opacity-90"
+			>
+				{isMyanmar ? "ထပ်မံကြိုးစားမည်" : "Try again"}
+			</button>
+		</main>
+	);
+}
 
 function RootDocument({ children }: { children: ReactNode }) {
 	const theme = useBoardPreferencesStore((state) => state.theme);
@@ -62,6 +113,7 @@ function RootDocument({ children }: { children: ReactNode }) {
 		: getActiveLocale();
 
 	useEffect(() => {
+		void bootClientSentry();
 		void useBoardPreferencesStore.persist.rehydrate();
 	}, []);
 

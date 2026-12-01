@@ -14,7 +14,9 @@
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run --passWithNoTests",
 		"db:generate": "drizzle-kit generate",
-		"db:migrate": "drizzle-kit migrate"
+		"db:check": "drizzle-kit check",
+		"db:migrate": "drizzle-kit migrate",
+		"db:migrate:prod": "node ./scripts/migrate-prod.mjs"
 	},
 	"dependencies": {
 		"@neondatabase/serverless": "^1.2.1",

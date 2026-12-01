@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import * as Sentry from "@sentry/node";
 import { ENGINE_METADATA } from "@sittuyin/engine";
 import { SITTUYIN_LOBBY_ROOM_NAME, SITTUYIN_ROOM_NAME } from "@sittuyin/shared";
 import {
@@ -71,6 +72,7 @@ function resolveMonitorSecret(): string {
 }
 
 export const server = defineServer({
+	gracefullyShutdown: false,
 	rooms: {
 		[SITTUYIN_ROOM_NAME]: defineRoom(SittuyinRoom).enableRealtimeListing(),
 		[SITTUYIN_LOBBY_ROOM_NAME]: defineRoom(LobbyRoom),
@@ -154,6 +156,8 @@ export const server = defineServer({
 		} else {
 			app.use("/monitor", basicAuthMiddleware, monitor());
 		}
+
+		Sentry.setupExpressErrorHandler(app);
 	},
 });
 

@@ -398,6 +398,15 @@ export interface OnlineRoomViewProps {
 	readonly onReturnToLobby: () => void;
 }
 
+const inFlightRoomConnections = new Map<
+	string,
+	{
+		promise: Promise<ConnectOrReconnectOutcome>;
+		subscribers: number;
+		cleanedUp: boolean;
+	}
+>();
+
 export function OnlineRoomView({
 	roomId,
 	locale,
@@ -422,12 +431,41 @@ export function OnlineRoomView({
 		setActiveRoom(null);
 		setErrorKind(null);
 
-		connectOrReconnectOnlineRoom({
-			roomId,
-			roleIntent,
-		}).then((outcome) => {
+		const key = `${roomId.trim().toUpperCase()}:${roleIntent}`;
+		let entry = inFlightRoomConnections.get(key);
+		if (!entry) {
+			const created: {
+				promise: Promise<ConnectOrReconnectOutcome>;
+				subscribers: number;
+				cleanedUp: boolean;
+			} = {
+				promise: connectOrReconnectOnlineRoom({
+					roomId,
+					roleIntent,
+				}).finally(() => {
+					queueMicrotask(() => {
+						if (inFlightRoomConnections.get(key) === created) {
+							inFlightRoomConnections.delete(key);
+						}
+					});
+				}),
+				subscribers: 0,
+				cleanedUp: false,
+			};
+			inFlightRoomConnections.set(key, created);
+			entry = created;
+		}
+		entry.subscribers += 1;
+		const currentEntry = entry;
+
+		currentEntry.promise.then((outcome) => {
 			if (cancelled) {
-				if (outcome.status === "connected") {
+				if (
+					outcome.status === "connected" &&
+					currentEntry.subscribers <= 0 &&
+					!currentEntry.cleanedUp
+				) {
+					currentEntry.cleanedUp = true;
 					void outcome.room.leave(true);
 				}
 				return;
@@ -442,6 +480,7 @@ export function OnlineRoomView({
 
 		return () => {
 			cancelled = true;
+			currentEntry.subscribers -= 1;
 		};
 	}, [roomId, roleIntent, initialRoom, initialError]);
 

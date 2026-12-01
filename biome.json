@@ -11,6 +11,8 @@
 			"**",
 			"!.agents",
 			"!skills-lock.json",
+			"!docs",
+			"!packages/db/drizzle",
 			"!**/routeTree.gen.ts",
 			"!**/src/paraglide",
 			"!apps/web/src/components/ui"

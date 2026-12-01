@@ -1,4 +1,4 @@
-import { neon, Pool as NeonPool } from "@neondatabase/serverless";
+import { Pool as NeonPool, neon } from "@neondatabase/serverless";
 import {
 	drizzle as drizzleNeonHttp,
 	type NeonHttpDatabase,

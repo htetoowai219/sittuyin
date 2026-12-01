@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Build, Test & E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sittuyin
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/sittuyin
+      DATABASE_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/sittuyin
+      MATCH_TICKET_SECRET: sittuyin-local-dev-match-ticket-secret-min-32-bytes
+      MONITOR_AUTH_SECRET: ci-monitor-auth-secret
+      VITE_GAME_SERVER_URL: http://localhost:2567
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint (Biome)
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build all packages and apps
+        run: pnpm build
+
+      - name: Unit and integration tests (Vitest)
+        run: pnpm test
+
+      - name: Verify Drizzle migrations
+        run: pnpm --filter @sittuyin/db db:check
+
+      - name: Apply Drizzle migrations to CI Postgres
+        run: pnpm --filter @sittuyin/db db:migrate
+
+      - name: Check Cloudflare Worker bundle size (< 3 MB)
+        run: node scripts/check-worker-size.mjs
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E suite
+        run: pnpm test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

@@ -31,7 +31,9 @@ describe("Glicko-2 rating engine", () => {
 		);
 		expect(inactive.rating).toBe(1500);
 		expect(inactive.ratingDeviation).toBeGreaterThan(100);
-		expect(inactive.ratingDeviation).toBeLessThanOrEqual(GLICKO2_DEFAULTS.rdCap);
+		expect(inactive.ratingDeviation).toBeLessThanOrEqual(
+			GLICKO2_DEFAULTS.rdCap,
+		);
 
 		const capped = calculateGlicko2PeriodUpdate(
 			{ rating: 1500, ratingDeviation: 340, volatility: 0.06 },
@@ -52,8 +54,18 @@ describe("Glicko-2 rating engine", () => {
 	it("computes symmetric match updates for equal starting players", () => {
 		const endedAt = new Date("2026-11-24T12:00:00Z");
 		const result = calculateGlicko2MatchUpdate(
-			{ rating: 1500, ratingDeviation: 350, volatility: 0.06, lastRatedAt: null },
-			{ rating: 1500, ratingDeviation: 350, volatility: 0.06, lastRatedAt: null },
+			{
+				rating: 1500,
+				ratingDeviation: 350,
+				volatility: 0.06,
+				lastRatedAt: null,
+			},
+			{
+				rating: 1500,
+				ratingDeviation: 350,
+				volatility: 0.06,
+				lastRatedAt: null,
+			},
 			1,
 			endedAt,
 		);

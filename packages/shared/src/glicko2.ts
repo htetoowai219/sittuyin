@@ -60,7 +60,11 @@ function g(phi: number): number {
 	return 1 / Math.sqrt(1 + (3 * phi * phi) / (Math.PI * Math.PI));
 }
 
-function expectedScore(mu: number, opponentMu: number, opponentPhi: number): number {
+function expectedScore(
+	mu: number,
+	opponentMu: number,
+	opponentPhi: number,
+): number {
 	return 1 / (1 + Math.exp(-g(opponentPhi) * (mu - opponentMu)));
 }
 
@@ -82,7 +86,10 @@ export function calculateGlicko2PeriodUpdate(
 
 	if (inactivePeriods > 0) {
 		const maxPhi = rdCap / GLICKO2_SCALE;
-		phi = Math.min(maxPhi, Math.sqrt(phi * phi + inactivePeriods * sigma * sigma));
+		phi = Math.min(
+			maxPhi,
+			Math.sqrt(phi * phi + inactivePeriods * sigma * sigma),
+		);
 	}
 
 	if (opponents.length === 0) {
