@@ -236,6 +236,9 @@ importers:
       '@colyseus/sdk':
         specifier: ^0.18.10
         version: 0.18.10(@colyseus/core@0.18.29)(typescript@6.0.3)(zod@4.6.7)
+      '@sittuyin/ai':
+        specifier: workspace:*
+        version: link:../../packages/sittuyin-ai
       '@sittuyin/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -379,6 +382,12 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/sittuyin-ai:
+    dependencies:
+      '@sittuyin/engine':
+        specifier: workspace:*
+        version: link:../sittuyin-engine
 
   packages/sittuyin-engine: {}
 

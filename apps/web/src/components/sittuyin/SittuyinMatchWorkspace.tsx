@@ -18,6 +18,7 @@ import {
 	toPlayerView,
 } from "@sittuyin/engine";
 import {
+	ArrowLeftRight,
 	Copy,
 	ExternalLink,
 	Flag,
@@ -79,6 +80,7 @@ export interface SittuyinMatchWorkspaceProps {
 	readonly initialReplayPly?: number;
 	readonly onReplayPlyChange?: (ply: number) => void;
 	readonly onNewMatch?: () => void;
+	readonly onSwapSidesRematch?: () => void;
 	readonly onLeaveOnlineRoom?: () => void;
 	readonly topToolbar?: ReactNode;
 	readonly railHeaderExtra?: ReactNode;
@@ -146,6 +148,7 @@ export function SittuyinMatchWorkspace({
 	initialReplayPly,
 	onReplayPlyChange,
 	onNewMatch,
+	onSwapSidesRematch,
 	onLeaveOnlineRoom,
 	topToolbar,
 	railHeaderExtra,
@@ -462,6 +465,7 @@ export function SittuyinMatchWorkspace({
 	const flipped = isBoardFlipped(adapter.view.viewer, manualFlip);
 	const boardInteractive =
 		adapter.isInteractive &&
+		!adapter.isOpponentThinking &&
 		!isScrubbingLiveMatch &&
 		adapter.pendingRevealHandoff === null;
 
@@ -906,6 +910,9 @@ export function SittuyinMatchWorkspace({
 							displayedView.turn === topSide &&
 							adapter.outcome === null
 						}
+						isThinking={Boolean(
+							adapter.isOpponentThinking && !adapter.players[topSide].isLocal,
+						)}
 						inCheck={topSide === "red" ? redInCheck : blackInCheck}
 						capturedPieces={displayedView.captured[topSide]}
 						materialAdvantage={materialAdv[topSide]}
@@ -982,6 +989,10 @@ export function SittuyinMatchWorkspace({
 							displayedView.turn === bottomSide &&
 							adapter.outcome === null
 						}
+						isThinking={Boolean(
+							adapter.isOpponentThinking &&
+								!adapter.players[bottomSide].isLocal,
+						)}
 						inCheck={bottomSide === "red" ? redInCheck : blackInCheck}
 						capturedPieces={displayedView.captured[bottomSide]}
 						materialAdvantage={materialAdv[bottomSide]}
@@ -1235,6 +1246,7 @@ export function SittuyinMatchWorkspace({
 												variant="outline"
 												size="sm"
 												data-testid="draw-btn"
+												disabled={Boolean(adapter.isOpponentThinking)}
 												onClick={adapter.requestDraw}
 												className="flex-1"
 											>
@@ -1244,7 +1256,46 @@ export function SittuyinMatchWorkspace({
 										</>
 									) : null}
 
-									{onNewMatch ? (
+									{adapter.mode === "local_bot" &&
+									adapter.outcome !== null &&
+									onNewMatch ? (
+										<div className="flex w-full items-center gap-2">
+											<Button
+												type="button"
+												variant="default"
+												size="sm"
+												data-testid="bot-rematch-btn"
+												onClick={() => {
+													handleCancelInteraction();
+													setReplayCursor(null);
+													setUnseenPlies(0);
+													onNewMatch();
+												}}
+												className="flex-1"
+											>
+												<RefreshCw data-icon="inline-start" />
+												{m.bot_rematch_btn({}, { locale })}
+											</Button>
+											{onSwapSidesRematch ? (
+												<Button
+													type="button"
+													variant="outline"
+													size="sm"
+													data-testid="bot-swap-sides-btn"
+													onClick={() => {
+														handleCancelInteraction();
+														setReplayCursor(null);
+														setUnseenPlies(0);
+														onSwapSidesRematch();
+													}}
+													className="flex-1"
+												>
+													<ArrowLeftRight data-icon="inline-start" />
+													{m.bot_swap_sides_btn({}, { locale })}
+												</Button>
+											) : null}
+										</div>
+									) : onNewMatch ? (
 										<Button
 											type="button"
 											variant={

@@ -309,5 +309,21 @@
 	"match_replay_not_found_title": "Match Replay Not Found",
 	"match_replay_not_found_desc": "This match link may be invalid, or the game may still be saving right after finishing.",
 	"match_replay_retry_btn": "Retry Loading Match",
-	"match_replay_plies_count": "{plies} plies"
+	"match_replay_plies_count": "{plies} plies",
+	"mode_vs_bot": "Play vs Bot",
+	"bot_difficulty_label": "Difficulty",
+	"bot_difficulty_beginner": "Beginner",
+	"bot_difficulty_intermediate": "Intermediate",
+	"bot_difficulty_master": "Master",
+	"bot_side_label": "Play as",
+	"bot_side_red": "Red",
+	"bot_side_black": "Black",
+	"bot_side_random": "Random",
+	"bot_name_beginner": "Sittuyin Bot · Beginner",
+	"bot_name_intermediate": "Sittuyin Bot · Intermediate",
+	"bot_name_master": "Sittuyin Bot · Master",
+	"bot_thinking": "Thinking...",
+	"bot_draw_declined": "Sittuyin Bot declined your draw offer.",
+	"bot_rematch_btn": "Rematch",
+	"bot_swap_sides_btn": "Swap Sides"
 }

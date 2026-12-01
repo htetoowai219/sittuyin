@@ -16,6 +16,7 @@
 	},
 	"dependencies": {
 		"@colyseus/sdk": "^0.18.10",
+		"@sittuyin/ai": "workspace:*",
 		"@sittuyin/db": "workspace:*",
 		"@sittuyin/engine": "workspace:*",
 		"@sittuyin/shared": "workspace:*",

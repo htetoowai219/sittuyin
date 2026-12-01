@@ -309,5 +309,21 @@
 	"match_replay_not_found_title": "ပွဲစဉ် မတွေ့ရှိပါ",
 	"match_replay_not_found_desc": "ဤလင့်ခ် မမှန်ကန်ခြင်း သို့မဟုတ် ပွဲပြီးခါစ သိမ်းဆည်းနေဆဲ ဖြစ်နိုင်ပါသည်။",
 	"match_replay_retry_btn": "ပြန်လည်ကြိုးစားမည်",
-	"match_replay_plies_count": "{plies} ကွက်"
+	"match_replay_plies_count": "{plies} ကွက်",
+	"mode_vs_bot": "ဘော့နှင့် ကစားမည်",
+	"bot_difficulty_label": "အဆင့်",
+	"bot_difficulty_beginner": "အစပြု",
+	"bot_difficulty_intermediate": "အလယ်အလတ်",
+	"bot_difficulty_master": "ကျွမ်းကျင်",
+	"bot_side_label": "ကစားမည့်ဘက်",
+	"bot_side_red": "အနီ",
+	"bot_side_black": "အနက်",
+	"bot_side_random": "ကျပန်း",
+	"bot_name_beginner": "စစ်တုရင်ဘော့ · အစပြု",
+	"bot_name_intermediate": "စစ်တုရင်ဘော့ · အလယ်အလတ်",
+	"bot_name_master": "စစ်တုရင်ဘော့ · ကျွမ်းကျင်",
+	"bot_thinking": "စဉ်းစားနေသည်...",
+	"bot_draw_declined": "စစ်တုရင်ဘော့က သရေကမ်းလှမ်းချက်ကို ငြင်းပယ်လိုက်ပါသည်။",
+	"bot_rematch_btn": "ပြန်ကစားမည်",
+	"bot_swap_sides_btn": "ဘက်ပြောင်းကစားမည်"
 }

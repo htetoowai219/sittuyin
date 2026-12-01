@@ -11,6 +11,7 @@ export interface PlayerHudBarProps {
 	readonly player: MatchPlayerHud;
 	readonly locale: AppLocale;
 	readonly isActiveTurn: boolean;
+	readonly isThinking?: boolean;
 	readonly inCheck: boolean;
 	readonly capturedPieces: readonly PieceRole[];
 	readonly materialAdvantage: number;
@@ -35,6 +36,7 @@ export function PlayerHudBar({
 	player,
 	locale,
 	isActiveTurn,
+	isThinking = false,
 	inCheck,
 	capturedPieces,
 	materialAdvantage,
@@ -101,6 +103,19 @@ export function PlayerHudBar({
 							<span className="text-xs text-muted-foreground tabular-nums">
 								({player.rating})
 							</span>
+						) : null}
+						{isThinking ? (
+							<Badge
+								variant="secondary"
+								data-testid={`thinking-badge-${side}`}
+								className="h-5 gap-1.5 px-1.5 text-[10px] font-medium text-muted-foreground"
+							>
+								<span
+									aria-hidden="true"
+									className="size-1.5 animate-pulse rounded-full bg-sit-ke-myin"
+								/>
+								{m.bot_thinking({}, { locale })}
+							</Badge>
 						) : null}
 						{inCheck ? (
 							<Badge

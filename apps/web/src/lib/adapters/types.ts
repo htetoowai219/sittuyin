@@ -19,6 +19,7 @@ import type {
 export type MatchAdapterMode =
 	| "local_pass_and_play"
 	| "local_sandbox"
+	| "local_bot"
 	| "replay"
 	| "online";
 
@@ -95,6 +96,7 @@ export interface MatchAdapter {
 	readonly pendingRevealHandoff: Side | null;
 	readonly connectionStatus: MatchConnectionStatus;
 	readonly isInteractive: boolean;
+	readonly isOpponentThinking?: boolean;
 	readonly outcome: ExtendedOutcome | null;
 	readonly online?: OnlineRoomLifecycleState;
 	readonly dispatchSetup: (
